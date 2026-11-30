@@ -18920,6 +18920,7 @@ MonoBehaviour:
   deck: {fileID: 3100000000}
   defaultPlayerCount: 4
   computerTurnDelay: 1.25
+  cardPreviewSeconds: 3
   secondsPerHop: 0.14
   maxMoveSeconds: 5.25
   hopHeight: 0.016

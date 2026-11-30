@@ -9,7 +9,7 @@ using UnityEngine.UI;
 public sealed class BoardMatch : MonoBehaviour
 {
     private enum SpaceColor { None, Blue, Cyan, Red, Tan }
-    private enum MatchPhase { PlayerCount, PlayerColor, Playing, Answering, Moving, Finished, Leaving }
+    private enum MatchPhase { PlayerCount, PlayerColor, Playing, PreviewingCard, Answering, Moving, Finished, Leaving }
 
     [Serializable]
     private struct BoardSpace
@@ -29,6 +29,7 @@ public sealed class BoardMatch : MonoBehaviour
     [SerializeField, Range(1, 4), FormerlySerializedAs("playerCount")]
     private int defaultPlayerCount = 4;
     [SerializeField, Min(0.1f)] private float computerTurnDelay = 1.25f;
+    [SerializeField, Min(0f)] private float cardPreviewSeconds = 3f;
     [SerializeField, Min(0.01f)] private float secondsPerHop = 0.14f;
     [SerializeField, Min(0.01f)] private float maxMoveSeconds = 5.25f;
     [SerializeField, Min(0f)] private float hopHeight = 0.016f;
@@ -63,6 +64,7 @@ public sealed class BoardMatch : MonoBehaviour
     private int playerCount;
     private int currentPlayer;
     private float computerDrawAt;
+    private float questionAt;
     private int moveDestination;
     private int hopSpace;
     private int hopDirection;
@@ -142,6 +144,17 @@ public sealed class BoardMatch : MonoBehaviour
 
     private void Update()
     {
+        if (phase == MatchPhase.PreviewingCard)
+        {
+            if (Time.unscaledTime >= questionAt)
+            {
+                phase = MatchPhase.Answering;
+                ShowStatus(TurnLabel(), "Answer the question to move");
+                mathPanel.Ask(ResolveAnswer);
+            }
+            return;
+        }
+
         if (phase == MatchPhase.Moving)
         {
             AdvanceHop(Time.deltaTime);
@@ -285,11 +298,11 @@ public sealed class BoardMatch : MonoBehaviour
             destination = FindColorDestination(positions[currentPlayer], color, card.Matches);
             if (currentPlayer == 0)
             {
-                phase = MatchPhase.Answering;
+                phase = MatchPhase.PreviewingCard;
                 deck.DrawingAllowed = false;
                 moveDestination = destination;
-                ShowStatus(TurnLabel(), "Answer the question to move");
-                mathPanel.Ask(ResolveAnswer);
+                questionAt = Time.unscaledTime + cardPreviewSeconds;
+                ShowStatus(TurnLabel(), "Look at your card");
                 return;
             }
         }
