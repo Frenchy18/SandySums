@@ -19541,8 +19541,13 @@ MonoBehaviour:
   - {fileID: 8300000, guid: ad3286b0ba5b44ba091b1327d09e474f, type: 3}
   musicVolume: 0.043
   cueVolume: 0.2
-  incorrectAnswerVolumeScale: 1.93
+  correctAnswerVolumeScale: 0.69
+  incorrectAnswerVolumeScale: 2.16
   traversalVolume: 0.24
+  landingVolumeScale: 1
+  winningVolumeScale: 1.51
+  cardPickupVolumeScale: 1
+  specialCardPickupVolumeScale: 1
   cardPickup: {fileID: 8300000, guid: 6dffc88f52a84572abc3a84951901735, type: 3}
   specialCardPickup: {fileID: 8300000, guid: 5302a738511448a683238b54fbb410cf, type: 3}
   correctAnswer: {fileID: 8300000, guid: ebcd5a4fbb924c9abeb55113b8ef28ce, type: 3}
@@ -22726,7 +22731,7 @@ Transform:
   m_GameObject: {fileID: 3400000009}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.25, y: 0.063, z: 5.08}
+  m_LocalPosition: {x: 0, y: 0.063, z: 7.025}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -22977,7 +22982,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 29dab0ea2fda5e929fca284ac67e8370, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -0.375
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 29dab0ea2fda5e929fca284ac67e8370, type: 3}
       propertyPath: m_LocalRotation.w
@@ -23001,7 +23006,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400001, guid: 29dab0ea2fda5e929fca284ac67e8370, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.72
+      value: -1.1450893
+      objectReference: {fileID: 0}
+    - target: {fileID: 400001, guid: 29dab0ea2fda5e929fca284ac67e8370, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 400001, guid: 29dab0ea2fda5e929fca284ac67e8370, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 400001, guid: 29dab0ea2fda5e929fca284ac67e8370, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 9500000, guid: 29dab0ea2fda5e929fca284ac67e8370, type: 3}
       propertyPath: m_Controller
@@ -23047,7 +23064,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 29dab0ea2fda5e929fca284ac67e8370, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 0.375
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 29dab0ea2fda5e929fca284ac67e8370, type: 3}
       propertyPath: m_LocalRotation.w
@@ -23071,7 +23088,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400001, guid: 29dab0ea2fda5e929fca284ac67e8370, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.72
+      value: -1.1450893
+      objectReference: {fileID: 0}
+    - target: {fileID: 400001, guid: 29dab0ea2fda5e929fca284ac67e8370, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 400001, guid: 29dab0ea2fda5e929fca284ac67e8370, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 400001, guid: 29dab0ea2fda5e929fca284ac67e8370, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 9500000, guid: 29dab0ea2fda5e929fca284ac67e8370, type: 3}
       propertyPath: m_Controller

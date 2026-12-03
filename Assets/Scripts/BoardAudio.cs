@@ -6,8 +6,13 @@ public sealed class BoardAudio : MonoBehaviour
     [SerializeField] private AudioClip[] musicThemes;
     [SerializeField, Range(0f, 1f)] private float musicVolume = 0.075f;
     [SerializeField, Range(0f, 1f)] private float cueVolume = 0.2f;
+    [SerializeField, Range(0f, 3f)] private float correctAnswerVolumeScale = 1f;
     [SerializeField, Range(0f, 3f)] private float incorrectAnswerVolumeScale = 1.7f;
     [SerializeField, Range(0f, 1f)] private float traversalVolume = 0.24f;
+    [SerializeField, Range(0f, 3f)] private float landingVolumeScale = 1f;
+    [SerializeField, Range(0f, 3f)] private float winningVolumeScale = 1f;
+    [SerializeField, Range(0f, 3f)] private float cardPickupVolumeScale = 1f;
+    [SerializeField, Range(0f, 3f)] private float specialCardPickupVolumeScale = 1f;
     [SerializeField] private AudioClip cardPickup;
     [SerializeField] private AudioClip specialCardPickup;
     [SerializeField] private AudioClip correctAnswer;
@@ -67,12 +72,18 @@ public sealed class BoardAudio : MonoBehaviour
             musicSource.Stop();
     }
 
-    public void PlayCardDraw(int player, bool special) => PlayCue(player, special ? specialCardPickup : cardPickup);
+    public void PlayCardDraw(int player, bool special)
+    {
+        if (special)
+            PlayCue(player, specialCardPickup, specialCardPickupVolumeScale);
+        else
+            PlayCue(player, cardPickup, cardPickupVolumeScale);
+    }
 
     public void PlayAnswer(int player, bool correct)
     {
         if (correct)
-            PlayCue(player, correctAnswer);
+            PlayCue(player, correctAnswer, correctAnswerVolumeScale);
         else
             PlayCue(player, incorrectAnswer, incorrectAnswerVolumeScale);
     }
@@ -80,9 +91,9 @@ public sealed class BoardAudio : MonoBehaviour
     public void PlayLanding(int player, bool won)
     {
         StopTraversal();
-        PlayCue(player, landing);
+        PlayCue(player, landing, landingVolumeScale);
         if (won)
-            PlayCue(player, winning);
+            PlayCue(player, winning, winningVolumeScale);
     }
 
     public void UpdateTraversal(int player, float progress)
@@ -109,7 +120,7 @@ public sealed class BoardAudio : MonoBehaviour
         activeTraversal = null;
     }
 
-    private void PlayCue(int player, AudioClip clip, float volumeScale = 1f)
+    private void PlayCue(int player, AudioClip clip, float volumeScale)
     {
         if (isActiveAndEnabled && clip != null)
             cueSources[player].PlayOneShot(clip, volumeScale);
