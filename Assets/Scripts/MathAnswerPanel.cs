@@ -38,6 +38,8 @@ public sealed class MathAnswerPanel : MonoBehaviour
     private float finishAt;
     private bool submitted;
 
+    public event Action<bool> AnswerSubmitted;
+
     private void Awake()
     {
         for (int digit = 1; digit <= 9; digit++)
@@ -167,7 +169,9 @@ public sealed class MathAnswerPanel : MonoBehaviour
             return;
 
         submitted = true;
-        if (int.TryParse(answer, NumberStyles.None, CultureInfo.InvariantCulture, out int value) && value == correctAnswer)
+        bool correct = int.TryParse(answer, NumberStyles.None, CultureInfo.InvariantCulture, out int value) && value == correctAnswer;
+        AnswerSubmitted?.Invoke(correct);
+        if (correct)
         {
             Finish(true);
             return;

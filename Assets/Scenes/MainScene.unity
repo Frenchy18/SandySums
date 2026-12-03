@@ -15202,6 +15202,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2130605088}
   - component: {fileID: 3100000001}
+  - component: {fileID: 3100000100}
   m_Layer: 0
   m_Name: GameBoard
   m_TagString: Untagged
@@ -22600,6 +22601,34 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 0
+--- !u!114 &3100000100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2130605087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74a232f37c53440dbfadd3800b0e77bc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BoardAudio
+  musicThemes:
+  - {fileID: 8300000, guid: 2a2eb8e70b068689e9dc45bde29be15e, type: 3}
+  - {fileID: 8300000, guid: e022dd3abdbe8be31849ff0c403130c2, type: 3}
+  - {fileID: 8300000, guid: 1d4a4b16d771b50eba27a70e225d56ef, type: 3}
+  - {fileID: 8300000, guid: acc4bf242955ed716b26819597ae4e37, type: 3}
+  - {fileID: 8300000, guid: ad3286b0ba5b44ba091b1327d09e474f, type: 3}
+  musicVolume: 0.075
+  cueVolume: 0.2
+  traversalVolume: 0.12
+  cardPickup: {fileID: 8300000, guid: 6dffc88f52a84572abc3a84951901735, type: 3}
+  specialCardPickup: {fileID: 8300000, guid: 5302a738511448a683238b54fbb410cf, type: 3}
+  correctAnswer: {fileID: 8300000, guid: ebcd5a4fbb924c9abeb55113b8ef28ce, type: 3}
+  incorrectAnswer: {fileID: 8300000, guid: f082dce2fdcf436f8cba9ee7b75ec089, type: 3}
+  traversal: {fileID: 8300000, guid: b475e58eb0d345fa9825aa8ff49d4b62, type: 3}
+  landing: {fileID: 8300000, guid: ec85ba1b817d467aba79b15f9dde8829, type: 3}
+  winning: {fileID: 8300000, guid: 59fa4041012b47c0a43ddad6615d105b, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

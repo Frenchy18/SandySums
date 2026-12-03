@@ -73,6 +73,7 @@ public sealed class BoardMatch : MonoBehaviour
     private Vector3 hopStart;
     private LineRenderer activeHighlight;
     private LineRenderer destinationHighlight;
+    private BoardAudio boardAudio;
     private MatchPhase phase;
 
     private void Awake()
@@ -109,6 +110,8 @@ public sealed class BoardMatch : MonoBehaviour
         chosenColors = new int[maxPlayerCount];
         pieceHeights = new float[maxPlayerCount];
         tint = new MaterialPropertyBlock();
+        boardAudio = GetComponent<BoardAudio>();
+        boardAudio?.AttachPieces(pieces);
         activeHighlight = CreateHighlight("Active piece highlight", 0.012f, 0.0035f, new Color(1f, 0.72f, 0.16f));
         destinationHighlight = CreateHighlight("Destination highlight", 0.021f, 0.003f, new Color(0.02f, 0.26f, 0.37f));
         setupOptions.SetActive(true);
@@ -126,6 +129,7 @@ public sealed class BoardMatch : MonoBehaviour
             return;
 
         deck.CardDrawn += MoveCurrentPiece;
+        mathPanel.AnswerSubmitted += PlayAnswerSound;
         deck.DrawingAllowed = phase == MatchPhase.Playing;
         if (phase == MatchPhase.Answering)
             mathPanel.gameObject.SetActive(true);
@@ -133,13 +137,19 @@ public sealed class BoardMatch : MonoBehaviour
 
     private void OnDisable()
     {
+        boardAudio?.StopTraversal();
+        if (mathPanel != null)
+        {
+            mathPanel.AnswerSubmitted -= PlayAnswerSound;
+            if (phase == MatchPhase.Answering)
+                mathPanel.gameObject.SetActive(false);
+        }
+
         if (deck == null)
             return;
 
         deck.CardDrawn -= MoveCurrentPiece;
         deck.DrawingAllowed = false;
-        if (phase == MatchPhase.Answering && mathPanel != null)
-            mathPanel.gameObject.SetActive(false);
     }
 
     private void Update()
@@ -296,19 +306,24 @@ public sealed class BoardMatch : MonoBehaviour
                 return;
 
             destination = FindColorDestination(positions[currentPlayer], color, card.Matches);
-            if (currentPlayer == 0)
-            {
-                phase = MatchPhase.PreviewingCard;
-                deck.DrawingAllowed = false;
-                moveDestination = destination;
-                questionAt = Time.unscaledTime + cardPreviewSeconds;
-                ShowStatus(TurnLabel(), "Look at your card");
-                return;
-            }
+        }
+
+        bool special = card.Destination != null;
+        boardAudio?.PlayCardDraw(currentPlayer, special);
+        if (currentPlayer == 0 && !special)
+        {
+            phase = MatchPhase.PreviewingCard;
+            deck.DrawingAllowed = false;
+            moveDestination = destination;
+            questionAt = Time.unscaledTime + cardPreviewSeconds;
+            ShowStatus(TurnLabel(), "Look at your card");
+            return;
         }
 
         BeginMove(destination);
     }
+
+    private void PlayAnswerSound(bool correct) => boardAudio?.PlayAnswer(currentPlayer, correct);
 
     private void ResolveAnswer(bool correct)
     {
@@ -361,13 +376,19 @@ public sealed class BoardMatch : MonoBehaviour
         float progress = hopElapsed / hopDuration;
         Vector3 arc = Vector3.up * (hopHeight * Mathf.Sin(Mathf.PI * progress));
         SetMovingPiecePosition(Vector3.Lerp(hopStart, nextPosition, progress) + arc);
+
+        int start = positions[currentPlayer];
+        float moveProgress = (Mathf.Abs(hopSpace - start) + progress) / Mathf.Max(1, Mathf.Abs(moveDestination - start));
+        boardAudio?.UpdateTraversal(currentPlayer, moveProgress);
     }
 
     private void CompleteMove()
     {
         positions[currentPlayer] = moveDestination;
         destinationHighlight.gameObject.SetActive(false);
-        if (moveDestination == path.Length - 1)
+        bool won = moveDestination == path.Length - 1;
+        boardAudio?.PlayLanding(currentPlayer, won);
+        if (won)
         {
             phase = MatchPhase.Finished;
             winnerLabel.text = currentPlayer == 0 ? "You win" : $"Computer {currentPlayer + 1} wins";
