@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,6 +24,7 @@ public sealed class MathAnswerPanel : MonoBehaviour
     [SerializeField] private Texture2D shellArt;
     [SerializeField, Min(0f)] private float hintDelay = 10f;
 
+    private readonly List<(int left, int right, bool subtract)> questions = new();
     private RawImage[] leftShells;
     private RawImage[] rightShells;
     private Button checkKey;
@@ -58,11 +60,8 @@ public sealed class MathAnswerPanel : MonoBehaviour
 
     public void Ask(Action<bool> answered)
     {
-        int whole = UnityEngine.Random.Range(0, MaxWhole + 1);
-        right = UnityEngine.Random.Range(0, whole + 1);
-        subtract = UnityEngine.Random.Range(0, 2) == 0;
-        left = subtract ? whole : whole - right;
-        correctAnswer = subtract ? whole - right : whole;
+        DrawQuestion();
+        correctAnswer = subtract ? left - right : left + right;
 
         gameObject.SetActive(true);
         onAnswered = answered;
@@ -77,6 +76,30 @@ public sealed class MathAnswerPanel : MonoBehaviour
         rightShellGroup.gameObject.SetActive(false);
         keypad.gameObject.SetActive(true);
         ShowAnswer();
+    }
+
+    private void DrawQuestion()
+    {
+        if (questions.Count == 0)
+        {
+            for (int whole = 1; whole <= MaxWhole; whole++)
+            {
+                for (int part = 0; part <= whole; part++)
+                {
+                    questions.Add((whole - part, part, false));
+                    questions.Add((whole, part, true));
+                }
+            }
+        }
+
+        int index = UnityEngine.Random.Range(0, questions.Count);
+        // Avoid repeating the final question of the previous pool after refilling.
+        if (questions[index] == (left, right, subtract))
+            index = (index + UnityEngine.Random.Range(1, questions.Count)) % questions.Count;
+
+        (left, right, subtract) = questions[index];
+        questions[index] = questions[^1];
+        questions.RemoveAt(questions.Count - 1);
     }
 
     private void Update()

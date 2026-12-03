@@ -119,8 +119,8 @@ public sealed class CardDeckSpawner : MonoBehaviour
             if (gripping[pullHand])
             {
                 Follow(pulledCard.transform, controllers[pullHand], cardGrip);
-                float drag = Vector3.Distance(pullStart, deckVisual.InverseTransformPoint(pulledCard.transform.position));
-                if (!revealed && drag >= pullDistance)
+                Vector3 drag = deckVisual.InverseTransformPoint(pulledCard.transform.position) - pullStart;
+                if (!revealed && deckVisual.TransformVector(drag).magnitude >= pullDistance)
                     RevealCard();
             }
             else
@@ -199,7 +199,7 @@ public sealed class CardDeckSpawner : MonoBehaviour
     private void BeginPull(int hand)
     {
         Transform top = TopOfDeck();
-        pulledCard = Instantiate(singleCards[0], top.position, top.rotation, transform);
+        pulledCard = SpawnCard(singleCards[0], top.position, top.rotation);
         pulledCard.GetComponent<BoxCollider>().enabled = false;
         pulledCard.transform.Find("Face").gameObject.SetActive(false);
         top.gameObject.SetActive(false);
@@ -243,8 +243,7 @@ public sealed class CardDeckSpawner : MonoBehaviour
         card = deck[^1];
         deck.RemoveAt(deck.Count - 1);
 
-        GameObject drawnCard = Instantiate(card.Prefab != null ? card.Prefab : singleCards[0],
-            position, rotation, transform);
+        GameObject drawnCard = SpawnCard(card.Prefab != null ? card.Prefab : singleCards[0], position, rotation);
         foreach (Collider collider in drawnCard.GetComponentsInChildren<Collider>())
             collider.enabled = false;
 
@@ -257,6 +256,13 @@ public sealed class CardDeckSpawner : MonoBehaviour
         drawnCard.name = card.Destination != null ? card.Destination.name : card.Prefab.name;
         UpdateStack();
         return drawnCard;
+    }
+
+    private GameObject SpawnCard(GameObject prefab, Vector3 position, Quaternion rotation)
+    {
+        GameObject card = Instantiate(prefab, transform, false);
+        card.transform.SetPositionAndRotation(position, rotation);
+        return card;
     }
 
     private void RevealCard()
