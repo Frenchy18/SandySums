@@ -50,6 +50,8 @@ public sealed class BoardMatch : MonoBehaviour
     [SerializeField] private GameObject matchDisplay;
     [SerializeField] private Text status;
     [SerializeField] private MathAnswerPanel mathPanel;
+    [SerializeField, Tooltip("Table characters in computer-player order.")]
+    private GameObject[] opponentCharacters = Array.Empty<GameObject>();
 
     private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
     private const float SharedSpaceOffset = 0.0075f;
@@ -239,6 +241,13 @@ public sealed class BoardMatch : MonoBehaviour
     {
         for (int i = 0; i < pieces.Length; i++)
             pieces[i].gameObject.SetActive(i < playerCount);
+
+        for (int i = 0; i < opponentCharacters.Length; i++)
+        {
+            GameObject character = opponentCharacters[i];
+            if (character != null)
+                character.SetActive(i + 1 < playerCount);
+        }
 
         setupValue.text = playerCount == 1 ? "1 player (solo)" : $"{playerCount} players";
     }
