@@ -19534,27 +19534,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoardAudio
   musicThemes:
-  - {fileID: 8300000, guid: 2a2eb8e70b068689e9dc45bde29be15e, type: 3}
-  - {fileID: 8300000, guid: e022dd3abdbe8be31849ff0c403130c2, type: 3}
-  - {fileID: 8300000, guid: 1d4a4b16d771b50eba27a70e225d56ef, type: 3}
-  - {fileID: 8300000, guid: acc4bf242955ed716b26819597ae4e37, type: 3}
-  - {fileID: 8300000, guid: ad3286b0ba5b44ba091b1327d09e474f, type: 3}
-  musicVolume: 0.043
+  - {fileID: 8300000, guid: b5f5efd58b6a8224ea7c81747ee19d17, type: 3}
+  - {fileID: 8300000, guid: 81987af3802c36b4981a4ad7939e0265, type: 3}
+  - {fileID: 8300000, guid: 7e87eb6e5e97b044387997d6dfba848f, type: 3}
+  - {fileID: 8300000, guid: 3a57ae34530b1fa4282e9ecbfb1f9ad1, type: 3}
+  - {fileID: 8300000, guid: c9dacb5349420e647aec0d7629298ae5, type: 3}
+  musicVolume: 0.05
   cueVolume: 0.2
-  correctAnswerVolumeScale: 0.69
-  incorrectAnswerVolumeScale: 2.16
-  traversalVolume: 0.24
+  correctAnswerVolumeScale: 1
+  incorrectAnswerVolumeScale: 1
+  traversalVolume: 0.45
   landingVolumeScale: 1
-  winningVolumeScale: 1.51
+  winningVolumeScale: 1
   cardPickupVolumeScale: 1
   specialCardPickupVolumeScale: 1
-  cardPickup: {fileID: 8300000, guid: 6dffc88f52a84572abc3a84951901735, type: 3}
-  specialCardPickup: {fileID: 8300000, guid: 5302a738511448a683238b54fbb410cf, type: 3}
-  correctAnswer: {fileID: 8300000, guid: ebcd5a4fbb924c9abeb55113b8ef28ce, type: 3}
-  incorrectAnswer: {fileID: 8300000, guid: f082dce2fdcf436f8cba9ee7b75ec089, type: 3}
-  traversal: {fileID: 8300000, guid: b475e58eb0d345fa9825aa8ff49d4b62, type: 3}
-  landing: {fileID: 8300000, guid: ec85ba1b817d467aba79b15f9dde8829, type: 3}
-  winning: {fileID: 8300000, guid: 59fa4041012b47c0a43ddad6615d105b, type: 3}
+  cardPickup: {fileID: 8300000, guid: b5817ef685fcf9a48873feb753c9ea74, type: 3}
+  specialCardPickup: {fileID: 8300000, guid: 03f60f3aaa9781940bda60c1c3a8c34e, type: 3}
+  correctAnswer: {fileID: 8300000, guid: 2af4d8c8d0906fb4e8afe7fa6aa21b17, type: 3}
+  incorrectAnswer: {fileID: 8300000, guid: d516dea118da36a4c9bfc801ffb038ce, type: 3}
+  traversal: {fileID: 8300000, guid: 970e01795d082444a94f5b0d9ddc014d, type: 3}
+  landing: {fileID: 8300000, guid: 82f2bb9d5c2ba2049a223b307c16cfe9, type: 3}
+  winning: {fileID: 8300000, guid: 075b05ff47b6c124d9ff28334b1cf749, type: 3}
 --- !u!1 &3200000000
 GameObject:
   m_ObjectHideFlags: 0
