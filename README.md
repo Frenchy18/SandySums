@@ -13,3 +13,9 @@ Sandy Sums is a VR prototype made in collaboration with EDN-303. It combines the
 
 Watch the demo here: https://uncw4-my.sharepoint.com/:v:/g/personal/djn6276_uncw_edu/IQBCnLXeDMkGT4P1gROzus8cASHNH9WjYkyEpo55SqpJqh0
 
+## Credits
+
+Beach models by 34IB Studio and Akduman
+https://assetstore.unity.com/packages/3d/props/simple-free-beach-models-287370
+https://assetstore.unity.com/packages/3d/props/exterior/toontastic-beach-props-pack-309713
+
