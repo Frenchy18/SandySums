@@ -50,6 +50,9 @@ public sealed class BoardMatch : MonoBehaviour
     [SerializeField] private GameObject matchDisplay;
     [SerializeField] private Text status;
     [SerializeField] private MathAnswerPanel mathPanel;
+    [SerializeField] private BoardSettingsMenu settingsMenu;
+    [SerializeField, Tooltip("Table characters in computer-player order.")]
+    private GameObject[] opponentCharacters = Array.Empty<GameObject>();
 
     private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
     private const float SharedSpaceOffset = 0.0075f;
@@ -73,7 +76,11 @@ public sealed class BoardMatch : MonoBehaviour
     private Vector3 hopStart;
     private LineRenderer activeHighlight;
     private LineRenderer destinationHighlight;
+    private BoardAudio boardAudio;
     private MatchPhase phase;
+    private bool settingsOpen;
+    private float settingsOpenedAt;
+    private float settingsOpenedUnscaledAt;
 
     private void Awake()
     {
@@ -109,15 +116,19 @@ public sealed class BoardMatch : MonoBehaviour
         chosenColors = new int[maxPlayerCount];
         pieceHeights = new float[maxPlayerCount];
         tint = new MaterialPropertyBlock();
+        boardAudio = GetComponent<BoardAudio>();
+        boardAudio?.AttachPieces(pieces);
         activeHighlight = CreateHighlight("Active piece highlight", 0.012f, 0.0035f, new Color(1f, 0.72f, 0.16f));
         destinationHighlight = CreateHighlight("Destination highlight", 0.021f, 0.003f, new Color(0.02f, 0.26f, 0.37f));
         setupOptions.SetActive(true);
         endOptions.SetActive(false);
         setupPanel.SetActive(true);
         matchDisplay.SetActive(false);
-        setupTitle.text = "Choose player count";
-        setupConfirm.text = "Continue";
+        setupTitle.text = "Computer opponents";
+        setupConfirm.text = "Choose Color";
         ShowPlayerCount();
+        settingsMenu?.Initialize(this, boardAudio, (RectTransform)setupPanel.transform,
+            setupConfirm.GetComponentInParent<Button>(), setupTitle);
     }
 
     private void OnEnable()
@@ -126,24 +137,34 @@ public sealed class BoardMatch : MonoBehaviour
             return;
 
         deck.CardDrawn += MoveCurrentPiece;
-        deck.DrawingAllowed = phase == MatchPhase.Playing;
-        if (phase == MatchPhase.Answering)
+        mathPanel.AnswerSubmitted += PlayAnswerSound;
+        deck.DrawingAllowed = !settingsOpen && phase == MatchPhase.Playing;
+        if (!settingsOpen && phase == MatchPhase.Answering)
             mathPanel.gameObject.SetActive(true);
     }
 
     private void OnDisable()
     {
+        boardAudio?.StopTraversal();
+        if (mathPanel != null)
+        {
+            mathPanel.AnswerSubmitted -= PlayAnswerSound;
+            if (phase == MatchPhase.Answering)
+                mathPanel.gameObject.SetActive(false);
+        }
+
         if (deck == null)
             return;
 
         deck.CardDrawn -= MoveCurrentPiece;
         deck.DrawingAllowed = false;
-        if (phase == MatchPhase.Answering && mathPanel != null)
-            mathPanel.gameObject.SetActive(false);
     }
 
     private void Update()
     {
+        if (settingsOpen)
+            return;
+
         if (phase == MatchPhase.PreviewingCard)
         {
             if (Time.unscaledTime >= questionAt)
@@ -175,7 +196,7 @@ public sealed class BoardMatch : MonoBehaviour
 
     public void ConfirmSetup()
     {
-        if (!isActiveAndEnabled)
+        if (!isActiveAndEnabled || settingsOpen)
             return;
 
         if (phase == MatchPhase.PlayerCount)
@@ -191,7 +212,7 @@ public sealed class BoardMatch : MonoBehaviour
 
     public void PlayAgain()
     {
-        if (!isActiveAndEnabled || phase != MatchPhase.Finished)
+        if (!isActiveAndEnabled || settingsOpen || phase != MatchPhase.Finished)
             return;
 
         phase = MatchPhase.Leaving;
@@ -200,7 +221,7 @@ public sealed class BoardMatch : MonoBehaviour
 
     public void ExitGame()
     {
-        if (!isActiveAndEnabled || phase != MatchPhase.Finished)
+        if (!isActiveAndEnabled || phase == MatchPhase.Leaving || (!settingsOpen && phase != MatchPhase.Finished))
             return;
 
         phase = MatchPhase.Leaving;
@@ -211,9 +232,40 @@ public sealed class BoardMatch : MonoBehaviour
 #endif
     }
 
+    public bool SetSettingsOpen(bool open)
+    {
+        if (!isActiveAndEnabled || phase == MatchPhase.Leaving || settingsOpen == open)
+            return false;
+
+        settingsOpen = open;
+        if (open)
+        {
+            settingsOpenedAt = Time.time;
+            settingsOpenedUnscaledAt = Time.unscaledTime;
+            deck.DrawingAllowed = false;
+            deck.PutDownHeldCard();
+            boardAudio?.StopTraversal();
+        }
+        else
+        {
+            float elapsed = Time.unscaledTime - settingsOpenedUnscaledAt;
+            computerDrawAt += Time.time - settingsOpenedAt;
+            questionAt += elapsed;
+            if (phase == MatchPhase.Answering)
+                mathPanel.DelayTimers(elapsed);
+            deck.DrawingAllowed = phase == MatchPhase.Playing;
+        }
+
+        bool showSetup = phase is MatchPhase.PlayerCount or MatchPhase.PlayerColor or MatchPhase.Finished;
+        setupPanel.SetActive(!open && showSetup);
+        matchDisplay.SetActive(!open && !showSetup);
+        mathPanel.gameObject.SetActive(!open && phase == MatchPhase.Answering);
+        return true;
+    }
+
     private void ChangeSetupOption(int direction)
     {
-        if (!isActiveAndEnabled)
+        if (!isActiveAndEnabled || settingsOpen)
             return;
 
         if (phase == MatchPhase.PlayerCount)
@@ -230,7 +282,19 @@ public sealed class BoardMatch : MonoBehaviour
         for (int i = 0; i < pieces.Length; i++)
             pieces[i].gameObject.SetActive(i < playerCount);
 
-        setupValue.text = playerCount == 1 ? "1 player (solo)" : $"{playerCount} players";
+        for (int i = 0; i < opponentCharacters.Length; i++)
+        {
+            GameObject character = opponentCharacters[i];
+            if (character != null)
+                character.SetActive(i + 1 < playerCount);
+        }
+
+        setupValue.text = playerCount switch
+        {
+            1 => "Solo",
+            2 => "1 opponent",
+            _ => $"{playerCount - 1} opponents"
+        };
     }
 
     private void PreviewPlayerColor(int colorIndex)
@@ -278,7 +342,7 @@ public sealed class BoardMatch : MonoBehaviour
 
     private void MoveCurrentPiece(CardDeckSpawner.Card card)
     {
-        if (phase != MatchPhase.Playing)
+        if (settingsOpen || phase != MatchPhase.Playing)
             return;
 
         int destination;
@@ -296,23 +360,28 @@ public sealed class BoardMatch : MonoBehaviour
                 return;
 
             destination = FindColorDestination(positions[currentPlayer], color, card.Matches);
-            if (currentPlayer == 0)
-            {
-                phase = MatchPhase.PreviewingCard;
-                deck.DrawingAllowed = false;
-                moveDestination = destination;
-                questionAt = Time.unscaledTime + cardPreviewSeconds;
-                ShowStatus(TurnLabel(), "Look at your card");
-                return;
-            }
+        }
+
+        bool special = card.Destination != null;
+        boardAudio?.PlayCardDraw(currentPlayer, special);
+        if (currentPlayer == 0 && !special)
+        {
+            phase = MatchPhase.PreviewingCard;
+            deck.DrawingAllowed = false;
+            moveDestination = destination;
+            questionAt = Time.unscaledTime + cardPreviewSeconds;
+            ShowStatus(TurnLabel(), "Look at your card");
+            return;
         }
 
         BeginMove(destination);
     }
 
+    private void PlayAnswerSound(bool correct) => boardAudio?.PlayAnswer(currentPlayer, correct);
+
     private void ResolveAnswer(bool correct)
     {
-        if (phase != MatchPhase.Answering)
+        if (settingsOpen || phase != MatchPhase.Answering)
             return;
 
         if (correct)
@@ -361,13 +430,19 @@ public sealed class BoardMatch : MonoBehaviour
         float progress = hopElapsed / hopDuration;
         Vector3 arc = Vector3.up * (hopHeight * Mathf.Sin(Mathf.PI * progress));
         SetMovingPiecePosition(Vector3.Lerp(hopStart, nextPosition, progress) + arc);
+
+        int start = positions[currentPlayer];
+        float moveProgress = (Mathf.Abs(hopSpace - start) + progress) / Mathf.Max(1, Mathf.Abs(moveDestination - start));
+        boardAudio?.UpdateTraversal(currentPlayer, moveProgress);
     }
 
     private void CompleteMove()
     {
         positions[currentPlayer] = moveDestination;
         destinationHighlight.gameObject.SetActive(false);
-        if (moveDestination == path.Length - 1)
+        bool won = moveDestination == path.Length - 1;
+        boardAudio?.PlayLanding(currentPlayer, won);
+        if (won)
         {
             phase = MatchPhase.Finished;
             winnerLabel.text = currentPlayer == 0 ? "You win" : $"Computer {currentPlayer + 1} wins";
