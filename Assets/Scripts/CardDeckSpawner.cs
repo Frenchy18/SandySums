@@ -45,6 +45,12 @@ public sealed class CardDeckSpawner : MonoBehaviour
     public bool DrawingAllowed { get; set; } = true;
     public bool IsComputerTurn { get; set; }
 
+    public void PutDownHeldCard()
+    {
+        if (IsHoldingCard)
+            ReleaseCard();
+    }
+
     private bool CanPullCard => DrawingAllowed && !IsComputerTurn;
 
     private static readonly string[] Colors = { "Blue", "Cyan", "Red", "Tan" };

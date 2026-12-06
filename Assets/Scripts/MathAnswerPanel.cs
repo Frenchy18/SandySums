@@ -40,6 +40,12 @@ public sealed class MathAnswerPanel : MonoBehaviour
 
     public event Action<bool> AnswerSubmitted;
 
+    public void DelayTimers(float seconds)
+    {
+        hintAt += seconds;
+        finishAt += seconds;
+    }
+
     private void Awake()
     {
         for (int digit = 1; digit <= 9; digit++)

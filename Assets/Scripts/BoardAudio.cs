@@ -27,6 +27,25 @@ public sealed class BoardAudio : MonoBehaviour
     private AudioSource[] cueSources;
     private AudioSource[] traversalSources;
     private AudioSource activeTraversal;
+    private float musicLevel = 1f;
+    private float effectsLevel = 1f;
+
+    public void SetVolumeLevels(float music, float effects)
+    {
+        musicLevel = Mathf.Clamp01(music);
+        effectsLevel = Mathf.Clamp01(effects);
+        if (musicSource != null)
+            musicSource.volume = musicVolume * musicLevel;
+
+        if (cueSources == null)
+            return;
+
+        for (int i = 0; i < cueSources.Length; i++)
+        {
+            cueSources[i].volume = cueVolume * effectsLevel;
+            traversalSources[i].volume = traversalVolume * effectsLevel;
+        }
+    }
 
     public void AttachPieces(Renderer[] pieces)
     {
@@ -38,9 +57,9 @@ public sealed class BoardAudio : MonoBehaviour
         for (int i = 0; i < pieces.Length; i++)
         {
             GameObject piece = pieces[i].gameObject;
-            cueSources[i] = CreateSource(piece, cueVolume, useSpatializer);
+            cueSources[i] = CreateSource(piece, cueVolume * effectsLevel, useSpatializer);
 
-            AudioSource source = CreateSource(piece, traversalVolume, useSpatializer);
+            AudioSource source = CreateSource(piece, traversalVolume * effectsLevel, useSpatializer);
             source.clip = traversal;
             source.loop = true;
             traversalSources[i] = source;
@@ -52,7 +71,7 @@ public sealed class BoardAudio : MonoBehaviour
         if (musicThemes == null || !System.Array.Exists(musicThemes, clip => clip != null))
             return;
 
-        musicSource = CreateSource(gameObject, musicVolume, false);
+        musicSource = CreateSource(gameObject, musicVolume * musicLevel, false);
         musicSource.spread = 140f;
         musicSource.minDistance = 2f;
         musicSource.maxDistance = 6f;

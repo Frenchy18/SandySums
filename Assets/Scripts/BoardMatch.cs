@@ -50,6 +50,7 @@ public sealed class BoardMatch : MonoBehaviour
     [SerializeField] private GameObject matchDisplay;
     [SerializeField] private Text status;
     [SerializeField] private MathAnswerPanel mathPanel;
+    [SerializeField] private BoardSettingsMenu settingsMenu;
     [SerializeField, Tooltip("Table characters in computer-player order.")]
     private GameObject[] opponentCharacters = Array.Empty<GameObject>();
 
@@ -77,6 +78,9 @@ public sealed class BoardMatch : MonoBehaviour
     private LineRenderer destinationHighlight;
     private BoardAudio boardAudio;
     private MatchPhase phase;
+    private bool settingsOpen;
+    private float settingsOpenedAt;
+    private float settingsOpenedUnscaledAt;
 
     private void Awake()
     {
@@ -120,9 +124,11 @@ public sealed class BoardMatch : MonoBehaviour
         endOptions.SetActive(false);
         setupPanel.SetActive(true);
         matchDisplay.SetActive(false);
-        setupTitle.text = "Choose player count";
-        setupConfirm.text = "Continue";
+        setupTitle.text = "Computer opponents";
+        setupConfirm.text = "Choose Color";
         ShowPlayerCount();
+        settingsMenu?.Initialize(this, boardAudio, (RectTransform)setupPanel.transform,
+            setupConfirm.GetComponentInParent<Button>(), setupTitle);
     }
 
     private void OnEnable()
@@ -132,8 +138,8 @@ public sealed class BoardMatch : MonoBehaviour
 
         deck.CardDrawn += MoveCurrentPiece;
         mathPanel.AnswerSubmitted += PlayAnswerSound;
-        deck.DrawingAllowed = phase == MatchPhase.Playing;
-        if (phase == MatchPhase.Answering)
+        deck.DrawingAllowed = !settingsOpen && phase == MatchPhase.Playing;
+        if (!settingsOpen && phase == MatchPhase.Answering)
             mathPanel.gameObject.SetActive(true);
     }
 
@@ -156,6 +162,9 @@ public sealed class BoardMatch : MonoBehaviour
 
     private void Update()
     {
+        if (settingsOpen)
+            return;
+
         if (phase == MatchPhase.PreviewingCard)
         {
             if (Time.unscaledTime >= questionAt)
@@ -187,7 +196,7 @@ public sealed class BoardMatch : MonoBehaviour
 
     public void ConfirmSetup()
     {
-        if (!isActiveAndEnabled)
+        if (!isActiveAndEnabled || settingsOpen)
             return;
 
         if (phase == MatchPhase.PlayerCount)
@@ -203,7 +212,7 @@ public sealed class BoardMatch : MonoBehaviour
 
     public void PlayAgain()
     {
-        if (!isActiveAndEnabled || phase != MatchPhase.Finished)
+        if (!isActiveAndEnabled || settingsOpen || phase != MatchPhase.Finished)
             return;
 
         phase = MatchPhase.Leaving;
@@ -212,7 +221,7 @@ public sealed class BoardMatch : MonoBehaviour
 
     public void ExitGame()
     {
-        if (!isActiveAndEnabled || phase != MatchPhase.Finished)
+        if (!isActiveAndEnabled || phase == MatchPhase.Leaving || (!settingsOpen && phase != MatchPhase.Finished))
             return;
 
         phase = MatchPhase.Leaving;
@@ -223,9 +232,40 @@ public sealed class BoardMatch : MonoBehaviour
 #endif
     }
 
+    public bool SetSettingsOpen(bool open)
+    {
+        if (!isActiveAndEnabled || phase == MatchPhase.Leaving || settingsOpen == open)
+            return false;
+
+        settingsOpen = open;
+        if (open)
+        {
+            settingsOpenedAt = Time.time;
+            settingsOpenedUnscaledAt = Time.unscaledTime;
+            deck.DrawingAllowed = false;
+            deck.PutDownHeldCard();
+            boardAudio?.StopTraversal();
+        }
+        else
+        {
+            float elapsed = Time.unscaledTime - settingsOpenedUnscaledAt;
+            computerDrawAt += Time.time - settingsOpenedAt;
+            questionAt += elapsed;
+            if (phase == MatchPhase.Answering)
+                mathPanel.DelayTimers(elapsed);
+            deck.DrawingAllowed = phase == MatchPhase.Playing;
+        }
+
+        bool showSetup = phase is MatchPhase.PlayerCount or MatchPhase.PlayerColor or MatchPhase.Finished;
+        setupPanel.SetActive(!open && showSetup);
+        matchDisplay.SetActive(!open && !showSetup);
+        mathPanel.gameObject.SetActive(!open && phase == MatchPhase.Answering);
+        return true;
+    }
+
     private void ChangeSetupOption(int direction)
     {
-        if (!isActiveAndEnabled)
+        if (!isActiveAndEnabled || settingsOpen)
             return;
 
         if (phase == MatchPhase.PlayerCount)
@@ -249,7 +289,12 @@ public sealed class BoardMatch : MonoBehaviour
                 character.SetActive(i + 1 < playerCount);
         }
 
-        setupValue.text = playerCount == 1 ? "1 player (solo)" : $"{playerCount} players";
+        setupValue.text = playerCount switch
+        {
+            1 => "Solo",
+            2 => "1 opponent",
+            _ => $"{playerCount - 1} opponents"
+        };
     }
 
     private void PreviewPlayerColor(int colorIndex)
@@ -297,7 +342,7 @@ public sealed class BoardMatch : MonoBehaviour
 
     private void MoveCurrentPiece(CardDeckSpawner.Card card)
     {
-        if (phase != MatchPhase.Playing)
+        if (settingsOpen || phase != MatchPhase.Playing)
             return;
 
         int destination;
@@ -336,7 +381,7 @@ public sealed class BoardMatch : MonoBehaviour
 
     private void ResolveAnswer(bool correct)
     {
-        if (phase != MatchPhase.Answering)
+        if (settingsOpen || phase != MatchPhase.Answering)
             return;
 
         if (correct)
